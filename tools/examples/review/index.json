@@ -1,0 +1,21 @@
+{
+  "usingComponents": {
+    "page-layout": "@bcc/bcc-design-miniapp/src/page/page-layout/index",
+    "flex": "@bcc/bcc-design-miniapp/src/views/flex/index",
+    "card": "@bcc/bcc-design-miniapp/src/views/card/index",
+    "title": "@bcc/bcc-design-miniapp/src/base/title/index",
+    "typography": "@bcc/bcc-design-miniapp/src/base/typography/index",
+    "cell-partner": "@bcc/bcc-design-miniapp/src/base/cell/cell-partner/index",
+    "avatar": "@bcc/bcc-design-miniapp/src/base/avatar/index",
+    "rating-star": "@bcc/bcc-design-miniapp/src/forms/rating-star/index",
+    "chip-group": "@bcc/bcc-design-miniapp/src/forms/chip-group/index",
+    "text-area": "@bcc/bcc-design-miniapp/src/forms/text-area/index",
+    "upload-area": "@bcc/bcc-design-miniapp/src/forms/uploader/upload-area/index",
+    "progress-upload": "@bcc/bcc-design-miniapp/src/forms/uploader/progress-upload/index",
+    "segment-control": "@bcc/bcc-design-miniapp/src/forms/segment-control/index",
+    "checkbox": "@bcc/bcc-design-miniapp/src/forms/checkbox/index",
+    "button-accent": "@bcc/bcc-design-miniapp/src/base/button-2-0/variants/accent/index",
+    "modal": "@bcc/bcc-design-miniapp/src/dialogs/modal/index",
+    "overlay-loader": "@bcc/bcc-design-miniapp/src/widgets/overlay-loader/index"
+  }
+}

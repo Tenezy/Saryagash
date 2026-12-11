@@ -1,0 +1,16 @@
+{
+  "modes": [
+    {
+      "title": "Демо: витрина стартера",
+      "page": "demo/home/index",
+      "debugAppxSceneCode": "null",
+      "pageQuery": ""
+    },
+    {
+      "title": "Демо: инструменты",
+      "page": "tools/pages/index/index",
+      "debugAppxSceneCode": "null",
+      "pageQuery": ""
+    }
+  ]
+}

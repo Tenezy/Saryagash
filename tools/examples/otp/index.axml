@@ -1,0 +1,69 @@
+<page-layout noBottomBar="{{true}}" hasBackground="{{true}}" rounded="{{true}}" padding="12px 16px 16px 16px" title="Подтверждение по SMS" actionsIsland="{{true}}">
+  <block slot-scope="layoutProps">
+    <flex direction="column" gap="16px" width="100%" wrap="{{false}}" style="padding-bottom: 96px;">
+      <!-- Что подтверждаем: меняет тексты шторки кода и итогового окна -->
+      <segment-control items="{{scenarioItems}}" selectedId="{{scenario}}" size="md" onChange="onScenario" />
+
+      <view class="block">
+        <title size="block" title="{{texts.heading}}" caption="Для примера работает код 1234" />
+        <input-phone
+          label="{{texts.phoneLabel}}"
+          value="{{phone}}"
+          disabled="{{sending}}"
+          error="{{!!phoneError}}"
+          captionList="{{phoneCaptions}}"
+          onInput="onPhone"
+        />
+      </view>
+
+      <!-- Слишком много попыток: код сгорел, новый — после таймера -->
+      <notice
+        a:if="{{locked}}"
+        type="warning"
+        title="Слишком много попыток"
+        description="Вы трижды ввели неверный код. Запросите новый, когда закончится таймер."
+        showClose="{{false}}"
+      />
+
+      <!-- Таймер повторной отправки. Перезапуск — только перемонтированием (a:if), duration читается один раз -->
+      <view a:if="{{sentTo}}" class="status">
+        <timer-progress a:if="{{timerOn}}" duration="{{cooldown}}" lowTime="{{10}}" onFinish="onCooldownEnd" />
+        <view class="status__text">
+          <typography type="text" size="16" weight="semibold">Код отправлен на {{sentTo}}</typography>
+          <view class="status__hint">
+            <typography type="text" size="14">{{canResend ? 'Можно запросить новый код' : resendText}}</typography>
+          </view>
+        </view>
+      </view>
+    </flex>
+  </block>
+  <view slot="actions">
+    <button-accent size="600" fill="{{true}}" loading="{{sending}}" disabled="{{locked && !canResend}}" onTap="onGetCode">
+      {{sentTo ? 'Получить новый код' : 'Получить код'}}
+    </button-accent>
+  </view>
+</page-layout>
+
+<!-- Шторка кода — сама bottom-sheet, вторую шторку на страницу не ставим. Окна — вне page-layout -->
+<input-code
+  ref="setCodeRef"
+  label="{{texts.codeLabel}}"
+  caption="Отправили SMS на {{sentTo}}"
+  maxLength="{{4}}"
+  errorText="{{codeError}}"
+  errorTimeout="{{1500}}"
+  buttonText="{{canResend ? 'Отправить код повторно' : resendText}}"
+  buttonDisabled="{{!canResend}}"
+  onFinish="onCheckCode"
+  onResend="onResend"
+/>
+
+<modal
+  isOpen="{{step === 'success'}}"
+  status="success"
+  title="{{texts.doneTitle}}"
+  description="{{texts.doneText}}"
+  primaryAction="{{ { title: 'Готово', disabled: false, loading: false } }}"
+  onPrimaryAction="onDone"
+  onClose="onDone"
+/>

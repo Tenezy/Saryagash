@@ -1,0 +1,136 @@
+<page-layout noBottomBar="{{true}}" hasBackground="{{true}}" rounded="{{true}}" padding="12px 16px 16px 16px" title="Копилка" actionsIsland="{{true}}">
+  <block slot-scope="layoutProps">
+    <flex direction="column" gap="24px" width="100%" wrap="{{false}}" style="padding-bottom: 96px;">
+
+      <!-- Цель: круг с процентом, сумма, срок и полоса с остатком -->
+      <card size="s" height="auto">
+        <view class="goal">
+          <view class="goal__head">
+            <progress-circle percent="{{percent}}" isSuccess="{{reached}}" />
+            <view class="goal__text">
+              <typography type="heading" size="6" weight="bold">{{goalName}}</typography>
+              <view class="goal__tag">
+                <tag size="500" status="{{reached ? 'success' : 'info'}}" variant="secondary" leftIcon="calendar">{{reached ? 'Цель достигнута' : deadlineText}}</tag>
+              </view>
+            </view>
+          </view>
+          <info-field label="Накоплено" title="{{savedText}}" currency="₸" caption="из {{goalText}} ₸" size="800" />
+          <progress-bar progress="{{percent}}" noPadding="{{true}}">
+            <view slot="left">{{reached ? 'Можно снять или поставить новую цель' : 'Осталось ' + leftText + ' ₸'}}</view>
+            <view slot="right">{{reached ? '' : weeklyText}}</view>
+          </progress-bar>
+        </view>
+      </card>
+
+      <stepper-horizontal title="Этапы" steps="{{milestones}}" />
+
+      <!-- Пополнение: сумма, валюта, быстрые суммы -->
+      <view class="block">
+        <view class="block__head">
+          <title size="paragraph" title="Пополнить" caption="С карты {{cardName}} · доступно {{balanceText}} ₸" />
+          <switch-currency checked="{{isUsd}}" onChange="onCurrency" />
+        </view>
+        <input-amount
+          label="Сумма пополнения"
+          value="{{amount}}"
+          suffix="{{isUsd ? '$' : '₸'}}"
+          min="{{0}}"
+          error="{{tooMuch}}"
+          captionList="{{amountCaption}}"
+          onInput="onAmount"
+        />
+      </view>
+      <chip-group options="{{quick}}" size="500" type="wrap" onTap="onQuick" />
+
+      <!-- Автопополнение -->
+      <view class="block">
+        <title size="subtitle" title="Автопополнение" />
+        <card size="s" height="auto">
+          <view class="opts">
+            <switch
+              label="Пополнять автоматически"
+              hint="{{auto ? autoHint : 'Деньги будут копиться без вашего участия'}}"
+              checked="{{auto}}"
+              fullWidth="{{true}}"
+              reversed="{{true}}"
+              onChange="onAuto"
+            />
+            <block a:if="{{auto}}">
+              <segment-control items="{{freqItems}}" selectedId="{{freq}}" size="sm" onChange="onFreq" />
+              <input-slider
+                a:if="{{freq === 1}}"
+                label="День месяца"
+                value="{{day}}"
+                min="{{1}}"
+                max="{{28}}"
+                step="{{1}}"
+                measureUnit="число"
+                onInput="onDay"
+              />
+              <segment-control a:else items="{{weekdayItems}}" selectedId="{{weekday}}" size="xs" onChange="onWeekday" />
+              <input-amount
+                label="Сумма автопополнения"
+                value="{{autoAmount}}"
+                min="{{1000}}"
+                onInput="onAutoAmount"
+                onInc="onAutoInc"
+                onDec="onAutoDec"
+              />
+            </block>
+            <checkbox
+              label="Округлять покупки"
+              hint="Сдача до 100 ₸ с каждой покупки картой — в копилку"
+              checked="{{roundUp}}"
+              fullWidth="{{true}}"
+              onChange="onRoundUp"
+            />
+          </view>
+        </card>
+      </view>
+
+      <!-- История пополнений -->
+      <view class="block">
+        <title size="subtitle" title="История" />
+        <card size="s" height="auto">
+          <cell-action
+            a:for="{{history}}"
+            a:key="id"
+            title="{{item.title}}"
+            description="{{ { text: item.caption } }}"
+            logoPlaceholderIcon="{{item.icon}}"
+            rightValue="+{{item.sumText}}"
+            rightCurrency="₸"
+          />
+        </card>
+      </view>
+
+      <accordion-group title="Вопросы">
+        <accordion
+          a:for="{{faq}}"
+          a:key="id"
+          title="{{item.title}}"
+          answer="{{item.answer}}"
+          divider="{{index < faq.length - 1}}"
+        />
+      </accordion-group>
+    </flex>
+  </block>
+  <view slot="actions">
+    <button-accent size="600" fill="{{true}}" disabled="{{!amount || tooMuch}}" onTap="onAskConfirm">
+      {{amount ? 'Пополнить на ' + amountKztText + ' ₸' : 'Введите сумму'}}
+    </button-accent>
+  </view>
+</page-layout>
+
+<!-- Окна — после page-layout: внутри него, но вне слотов, они не рисуются. Снекбар уже встроен в page-layout -->
+<modal
+  isOpen="{{confirming}}"
+  title="Пополнить на {{amountKztText}} ₸?"
+  description="{{confirmText}}"
+  primaryAction="{{ { title: 'Пополнить', disabled: false, loading: false } }}"
+  onPrimaryAction="onTopUp"
+  tertiaryAction="{{ { title: 'Отмена', disabled: false, loading: false } }}"
+  onTertiaryAction="onCloseConfirm"
+  onClose="onCloseConfirm"
+/>
+<overlay-loader a:if="{{sending}}" withProgress="{{false}}" />

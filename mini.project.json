@@ -1,0 +1,40 @@
+{
+  "format": 2,
+  "compileOptions": {
+    "component2": true,
+    "typescript": true,
+    "less": true,
+    "transpile": true,
+    "resolveAlias": {
+      "@shared/*": "src/shared/*",
+      "@src/*": "src/*"
+    },
+    "globalObjectMode": "enable",
+    "enableNodeModuleBabelTransform": true,
+    "enableAppxNg": true
+  },
+  "developOptions": {
+    "hotReload": true,
+    "skipTranspile": false,
+    "sourcemap": false
+  },
+  "uploadExclude": [
+    ".claude",
+    "server",
+    "docs",
+    "scripts",
+    "package-lock.json",
+    "tests",
+    "*-product.json",
+    ".mini-ide-*",
+    "*.md",
+    "*.pdf",
+    ".gitignore",
+    ".DS_Store",
+    "doctor-report.txt",
+    "libs/bcc-bcc-design-miniapp-*.tgz",
+    "libs/bcc-mini-toolkit-query-*.tgz",
+    "node_modules/*",
+    "node_modules/.*"
+  ]
+}

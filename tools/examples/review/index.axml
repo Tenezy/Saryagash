@@ -1,0 +1,126 @@
+<page-layout noBottomBar="{{true}}" hasBackground="{{true}}" rounded="{{true}}" padding="12px 16px 16px 16px" title="Отзыв о заказе" actionsIsland="{{true}}">
+  <block slot-scope="layoutProps">
+    <flex direction="column" gap="16px" width="100%" wrap="{{false}}" style="padding-bottom: 96px;">
+      <!-- Что оцениваем: заказ и курьер -->
+      <card size="s" height="auto">
+        <cell-partner
+          title="{{order.partner}}"
+          description="{{ { text: order.items } }}"
+          secondDescription="{{ { text: order.when } }}"
+          placeholder="restaurant"
+        />
+        <view class="courier">
+          <avatar size="{{32}}" name="{{order.courier}}" />
+          <view class="courier__text">
+            <typography type="text" size="16" weight="medium">Курьер {{order.courierShort}}</typography>
+            <typography type="caption" size="12">{{order.courierNote}}</typography>
+          </view>
+        </view>
+      </card>
+
+      <!-- Оценка. Каждая звезда — в своём view с data-value (обход в index.ts) -->
+      <view class="section">
+        <title size="subtitle" title="Как вам заказ?" />
+        <view class="stars">
+          <block a:for="{{stars}}" a:key="*this">
+            <view class="stars__item" data-value="{{item}}" onTap="onRate">
+              <rating-star filled="{{item <= rating}}" />
+            </view>
+          </block>
+        </view>
+        <view class="stars__label">
+          <typography type="text" size="14">{{ratingText}}</typography>
+        </view>
+      </view>
+
+      <!-- Теги зависят от оценки: до 3 — что не понравилось, 4–5 — что понравилось -->
+      <view a:if="{{rating > 0}}" class="section">
+        <chip-group
+          title="{{rating <= 3 ? 'Что пошло не так?' : 'Что понравилось?'}}"
+          titleCaption="Можно выбрать несколько"
+          options="{{tags}}"
+          size="500"
+          onTap="onTag"
+        />
+      </view>
+
+      <view class="section">
+        <view class="section__body">
+          <!-- У text-area нет onInput: текст читаем через ref при отправке -->
+          <text-area
+            ref="setCommentRef"
+            name="comment"
+            label="Комментарий"
+            placeholder="Расскажите подробнее, что запомнилось"
+            maxLength="{{300}}"
+            showLettersLimit="{{true}}"
+            preserveCaptionSpace="{{true}}"
+            fullWidth="{{true}}"
+          />
+        </view>
+      </view>
+
+      <view class="section">
+        <title size="subtitle" title="Фото" />
+        <view class="section__body photos">
+          <block a:for="{{photos}}" a:key="id">
+            <!-- обход: progress-upload зовёт onDelete без события; какую строку тронули — ловим на touchstart -->
+            <view class="photo" data-id="{{item.id}}" onTouchStart="onPhotoTouch">
+              <image class="photo__thumb" src="{{item.path}}" mode="aspectFill" data-id="{{item.id}}" onTap="onPreview" />
+              <view class="photo__row">
+                <progress-upload
+                  fileName="{{item.name}}"
+                  progress="{{item.progress}}"
+                  completed="{{item.done}}"
+                  onDelete="onDeletePhoto"
+                />
+              </view>
+            </view>
+          </block>
+          <upload-area
+            title="{{photos.length >= maxPhotos ? 'Добавлено ' + maxPhotos + ' из ' + maxPhotos : 'Добавить фото'}}"
+            description="До {{maxPhotos}} фото: камера или галерея"
+            disabled="{{photos.length >= maxPhotos}}"
+            onUpload="onAddPhoto"
+          />
+        </view>
+      </view>
+
+      <view class="section">
+        <title size="subtitle" title="Чаевые курьеру" />
+        <view class="section__body">
+          <segment-control items="{{tipItems}}" selectedId="{{tip}}" size="sm" onChange="onTip" />
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section__body">
+          <checkbox
+            name="anonymous"
+            label="Опубликовать анонимно"
+            hint="Ресторан не увидит ваше имя"
+            checked="{{anonymous}}"
+            onChange="onAnonymous"
+          />
+        </view>
+      </view>
+    </flex>
+  </block>
+  <view slot="actions">
+    <button-accent size="600" fill="{{true}}" disabled="{{rating === 0}}" onTap="onSubmit">
+      {{rating === 0 ? 'Поставьте оценку' : tip > 0 ? 'Отправить и оставить ' + tipItems[tip].label : 'Отправить отзыв'}}
+    </button-accent>
+  </view>
+</page-layout>
+
+<!-- Окна — после page-layout: внутри него, но вне слотов, они не рисуются -->
+<modal
+  isOpen="{{done}}"
+  status="success"
+  title="Спасибо за отзыв!"
+  description="{{doneText}}"
+  primaryAction="{{ { title: 'Готово', disabled: false, loading: false } }}"
+  onPrimaryAction="onCloseDone"
+  onClose="onCloseDone"
+/>
+<overlay-loader a:if="{{sending}}" withProgress="{{false}}" />

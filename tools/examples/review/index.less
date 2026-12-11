@@ -1,0 +1,59 @@
+// title и chip-group сами отступают на 16px — секция выходит на край экрана,
+// чтобы не получить 32px вместе с полями page-layout.
+.section {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -16px;
+}
+.section__body {
+  padding: 0 16px;
+}
+.courier {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0 4px;
+  border-top: 1px solid var(--b-color-stroke-neutral-strong-100);
+  color: var(--b-color-text-neutral-strong-900);
+}
+.courier__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--b-color-text-neutral-strong-700);
+}
+.stars {
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+}
+.stars__item {
+  display: flex;
+}
+.stars__label {
+  display: flex;
+  justify-content: center;
+  padding: 4px 16px 0;
+  color: var(--b-color-text-neutral-strong-700);
+}
+.photos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.photo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.photo__thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background-color: var(--b-color-object-bg-neutral-weak-100);
+}
+.photo__row {
+  flex: 1;
+  min-width: 0;
+}

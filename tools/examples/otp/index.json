@@ -1,0 +1,15 @@
+{
+  "usingComponents": {
+    "page-layout": "@bcc/bcc-design-miniapp/src/page/page-layout/index",
+    "flex": "@bcc/bcc-design-miniapp/src/views/flex/index",
+    "title": "@bcc/bcc-design-miniapp/src/base/title/index",
+    "typography": "@bcc/bcc-design-miniapp/src/base/typography/index",
+    "segment-control": "@bcc/bcc-design-miniapp/src/forms/segment-control/index",
+    "input-phone": "@bcc/bcc-design-miniapp/src/forms/input-2/variants/phone/index",
+    "input-code": "@bcc/bcc-design-miniapp/src/forms/input-code/index",
+    "timer-progress": "@bcc/bcc-design-miniapp/src/base/timer/variants/progress/index",
+    "notice": "@bcc/bcc-design-miniapp/src/base/notice/index",
+    "button-accent": "@bcc/bcc-design-miniapp/src/base/button-2-0/variants/accent/index",
+    "modal": "@bcc/bcc-design-miniapp/src/dialogs/modal/index"
+  }
+}

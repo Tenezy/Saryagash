@@ -1,0 +1,112 @@
+<page-layout noBottomBar="{{true}}" hasBackground="{{true}}" rounded="{{true}}" padding="12px 16px 16px 16px" title="История операций">
+  <block slot-scope="layoutProps">
+    <flex direction="column" gap="12px" width="100%" wrap="{{false}}" style="padding-bottom: 24px;">
+      <input-search value="{{query}}" placeholder="Магазин, получатель, категория" onInput="onQuery" onClear="onClearQuery" />
+
+      <!-- page-layout уже даёт поля 16px — встроенные отступы tabs-group снимаем -->
+      <tabs-group items="{{tabs}}" selectedId="{{tab}}" color="white" noPadding="{{true}}" onChange="onTab" />
+
+      <!-- Один чип: без filter-group, у того свои поля 16px поверх полей page-layout -->
+      <view class="filters">
+        <filter
+          type="period"
+          text="{{periodText || 'Период'}}"
+          leftIcon="calendar"
+          rightIcon="{{periodText ? 'close' : 'down-1'}}"
+          isActive="{{!!periodText}}"
+          onTap="onOpenPeriod"
+          onRightIconTap="onResetPeriod"
+        />
+      </view>
+
+      <!-- Календарь без своего поля (isFilter) и без своей шторки (fullscreen по умолчанию):
+           открывается чипом через ref. Шторка с fullscreen=false заняла бы единственную
+           bottom-sheet страницы, и шторка деталей открывалась бы пустой. -->
+      <date-picker
+        ref="setPickerRef"
+        isFilter="{{true}}"
+        isRange="{{true}}"
+        isRenderRangeSelectors="{{true}}"
+        periodPresets="{{presets}}"
+        rangeSelectorDirection="past"
+        minDate="{{minDate}}"
+        maxDate="{{maxDate}}"
+        emptyCaption="Выберите начало и конец"
+        onApplyDatePicker="onPeriodApply"
+        onDiscardDatePicker="onPeriodDiscard"
+      />
+
+      <card a:if="{{total}}" size="s" height="auto">
+        <view class="summary">
+          <view class="summary__col">
+            <info-field label="Списания" title="{{spentText}}" currency="₸" caption="{{topCategory}}" size="700" />
+          </view>
+          <view class="summary__col">
+            <info-field label="Пополнения" title="{{receivedText}}" currency="₸" size="700" />
+          </view>
+        </view>
+      </card>
+
+      <!-- title и card — в обычном view внутри block a:for: в view a:for на телефоне белый экран -->
+      <block a:for="{{groups}}" a:key="key">
+        <view class="day">
+          <title size="subtitle" title="{{item.title}}" />
+          <card size="s" height="auto">
+            <cell-history
+              a:for="{{item.ops}}"
+              a:for-item="op"
+              a:key="id"
+              title="{{op.merchant}}"
+              caption="{{op.category}}"
+              date="{{op.ts}}"
+              value="{{op.value}}"
+              currency="₸"
+              income="{{op.income}}"
+              status="{{op.status}}"
+              cashBack="{{op.cashBack}}"
+              logoPlaceholderIcon="{{op.icon}}"
+              data-id="{{op.id}}"
+              onTap="onOpenOperation"
+            />
+          </card>
+        </view>
+      </block>
+
+      <button-neutral a:if="{{moreCount}}" variant="secondary" size="500" fill="{{true}}" onTap="onMore">
+        Показать ещё {{moreCount}}
+      </button-neutral>
+
+      <view a:if="{{!total}}" class="empty">
+        <widget-empty
+          type="nothing-found"
+          title="Операций не нашли"
+          description="{{emptyText}}"
+          showButton="{{true}}"
+          actionButtonLabel="Сбросить фильтры"
+          onButtonTap="onResetAll"
+        />
+      </view>
+    </flex>
+  </block>
+</page-layout>
+
+<!-- Одна шторка на страницу (нативный page-container): детали любой операции — в ней -->
+<bottom-sheet ref="setSheetRef" height="{{560}}" closeOnBlur="{{true}}" closeOnSwipeDown="{{true}}">
+  <view a:if="{{current}}" class="sheet-body">
+    <typography type="heading" size="5" weight="bold">{{current.merchant}}</typography>
+    <info-field label="Сумма" title="{{current.amountText}}" currency="₸" caption="{{current.cashbackText}}" size="800" />
+    <info-field-status label="Статус" title="{{current.statusText}}" variant="{{current.statusVariant}}" />
+    <info-field label="Дата и время" title="{{current.dateText}}" size="500" />
+    <info-field label="Карта" title="{{current.card}}" size="500" />
+    <info-field label="Категория" title="{{current.category}}" size="500" />
+    <info-field label="Номер операции" title="{{current.number}}" size="500" />
+  </view>
+  <view a:if="{{current}}" slot="fab" class="sheet__actions">
+    <view class="sheet__btn">
+      <button-neutral size="600" fill="{{true}}" leftIcon="receipt" onTap="onReceipt">Чек</button-neutral>
+    </view>
+    <view a:if="{{current.canRepeat}}" class="sheet__btn">
+      <button-accent size="600" fill="{{true}}" leftIcon="repeat" onTap="onRepeat">Повторить</button-accent>
+    </view>
+  </view>
+</bottom-sheet>

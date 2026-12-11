@@ -1,0 +1,33 @@
+{
+  "pages": [
+    "pages/index/index",
+    "demo/home/index",
+    "cases/t1-payments/pages/pay/index",
+    "cases/t1-payments/pages/bill/index",
+    "cases/t2-ai/pages/assistant/index",
+    "cases/t3-platform/pages/bridges/index",
+    "cases/t3-platform/pages/consent/index",
+    "tools/pages/index/index",
+    "tools/pages/tool/index",
+    "tools/examples/states/index",
+    "tools/examples/pay-confirm/index",
+    "tools/examples/form/index",
+    "tools/examples/nearby/index",
+    "tools/examples/cart/index",
+    "tools/examples/basket/index",
+    "tools/examples/booking/index",
+    "tools/examples/loan/index",
+    "tools/examples/catalog/index",
+    "tools/examples/otp/index",
+    "tools/examples/history/index",
+    "tools/examples/review/index",
+    "tools/examples/savings/index"
+  ],
+  "window": {
+    "defaultTitle": "",
+    "transparentTitle": "always",
+    "titlePenetrate": "YES",
+    "pullRefresh": false,
+    "allowsBounceVertical": "NO"
+  }
+}

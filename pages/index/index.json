@@ -1,0 +1,9 @@
+{
+  "usingComponents": {
+    "page-layout": "@bcc/bcc-design-miniapp/src/page/page-layout/index",
+    "flex": "@bcc/bcc-design-miniapp/src/views/flex/index",
+    "typography": "@bcc/bcc-design-miniapp/src/base/typography/index",
+    "notice": "@bcc/bcc-design-miniapp/src/base/notice/index",
+    "spinner": "@bcc/bcc-design-miniapp/src/base/spinner/index"
+  }
+}

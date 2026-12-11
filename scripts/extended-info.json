@@ -1,0 +1,15 @@
+{
+  "launchParams": {
+    "enableTabBar": "NO",
+    "enableJSC": "YES",
+    "page": "pages/index/index",
+    "enableKeepAlive": "NO",
+    "enableWK": "YES",
+    "appxRouteFramework": "YES",
+    "appxRouteBizPrefix": "",
+    "bugmeNext": false,
+    "query": ""
+  },
+  "paramMap": { "appRenderInjectable": "true" },
+  "page": "pages/index/index"
+}
