@@ -59,12 +59,12 @@ const STAND_IPS = {
   'buildpipe.dev.mpaas.bcc.kz': '91.198.63.204',
 };
 
-const DOWNLOAD_PROBE = 'https://mappcenter.dev.mpaas.bcc.kz/webapi/mappcenter/mds/fileOperation/download/mcube/mds/tempFileForOnex/network-doctor/dist.tar';
 
 const TARGETS = [
   { id: 'login', url: 'https://mop-developer.dev.mpaas.bcc.kz/developer/ide/mop/queryIdeUserInfo', what: 'Вход в IDE, список мини-аппов, загрузка версии', internal: true },
   { id: 'uuid', url: 'http://mproxy.dev.mpaas.bcc.kz/switch/uuid', what: 'Выдача uuid IDE (вход по логину работает и без него)', internal: true, optional: true },
   { id: 'build', url: 'http://buildpipe.dev.mpaas.bcc.kz:8100/', what: 'Сборка пакета при Upload Version', internal: true },
+  { id: 'build', url: 'http://buildpipe.dev.mpaas.bcc.kz', what: 'Сборка пакета при Upload Version 2', internal: true },
   { id: 'appcenter', url: 'https://mappcenter.dev.mpaas.bcc.kz/ide/mappcenter/mds/ideConfig/getAdaptorInfoForIde', what: 'Загрузка собранного пакета в mPaaS (последний шаг Upload Version)', internal: true },
   { id: 'cdn1', url: 'https://gw.alipayobjects.com/', what: 'Файлы IDE (CDN)', internal: false },
   { id: 'cdn2', url: 'https://g.alicdn.com/', what: 'Файлы IDE (CDN)', internal: false },
@@ -138,24 +138,6 @@ function request(url, ip) {
       const cert = u.protocol === 'https:' ? (sock.authorized ? 'ok' : String(sock.authorizationError || 'не проверен')) : null;
       res.resume();
       resolve({ ok: true, status: res.statusCode, cert });
-    });
-    req.on('timeout', () => { req.destroy(); resolve({ ok: false, err: 'timeout' }); });
-    req.on('error', (e) => resolve({ ok: false, err: e.code || e.message }));
-    req.end();
-  });
-}
-// GET с телом ответа (первые 2 КБ) — чтобы узнать страницу фаервола.
-function probeText(url, ip) {
-  return new Promise((resolve) => {
-    const u = new URL(url);
-    const req = https.request({
-      host: ip, servername: u.hostname, port: 443, path: u.pathname, method: 'GET',
-      headers: { Host: u.host, 'User-Agent': 'network-doctor' }, rejectUnauthorized: false, timeout: HTTP_TIMEOUT, agent: false,
-    }, (res) => {
-      let text = '';
-      res.setEncoding('latin1');
-      res.on('data', (c) => { if (text.length < 2048) text += c; });
-      res.on('end', () => resolve({ ok: true, status: res.statusCode, text }));
     });
     req.on('timeout', () => { req.destroy(); resolve({ ok: false, err: 'timeout' }); });
     req.on('error', (e) => resolve({ ok: false, err: e.code || e.message }));
@@ -339,7 +321,7 @@ async function main() {
   const label = {
     ok: (r) => `${OK} ${r.host}:${r.port} → ${r.ip}, ответ ${r.http.status}${r.tcp.ms != null ? DIM(` (${r.tcp.ms} мс)`) : ''}`,
     dns: (r) => `${BAD} ${r.host} — имя не находится (${r.sys.err})${r.pub ? (r.pub.ok ? `; напрямую по ${r.pub.ip} отвечает — нужна строка в hosts` : `; по ${r.pub.ip} тоже не отвечает`) : ''}`,
-    port: (r) => `${r.t.optional ? WARN : BAD} ${r.host}:${r.port} → ${r.ip} — порт не отвечает (${r.tcp.err})`,
+    port: (r) => r.t.optional ? DIM(`· ${r.host}:${r.port} не отвечает — не нужен, вход в IDE работает без него`) : `${(!r.t.internal && r.t.id !== 'npm') ? WARN : BAD} ${r.host}:${r.port} → ${r.ip} — порт не отвечает (${r.tcp.err})`,
     http: (r) => `${r.t.internal || r.t.id === 'npm' ? BAD : WARN} ${r.host}:${r.port} → ${r.ip} — порт открыт, но запрос не прошёл (${r.http?.err === 'ECONNRESET' ? 'соединение сброшено при установке HTTPS' : r.http?.err})`,
   };
   for (const r of results) {
@@ -403,10 +385,6 @@ async function main() {
         ? `${BAD} ${r.ip}:${r.port} (${r.host}) закрыт для вашей учётной записи VPN. ${impact} Нужна заявка на доступ к ${r.host}:${r.port}.`
         : `${BAD} ${r.ip}:${r.port} (${r.host}) не отвечает снаружи банка. ${impact} Пришлите этот вывод организаторам: для вашей сети этот адрес не открыт.`);
     }
-    // Выдача uuid: вход по логину и паролю работает и без неё (проверено снаружи банка), поэтому только предупреждение.
-    for (const r of closed.filter((x) => x.t.optional)) {
-      findings.push(`${WARN} ${r.host}:${r.port} не отвечает (${r.t.what}). Если вход в IDE проходит — не обращайте внимания; если зависает — пришлите вывод организаторам.`);
-    }
   }
 
   if (!direct.ok && mirror?.ok) {
@@ -424,24 +402,6 @@ async function main() {
     findings.push(r.t.id === 'npm'
       ? `${BAD} ${r.host} недоступен — npm install не сработает. Проверьте интернет.`
       : `${WARN} ${r.host} не ответил — это CDN файлов IDE. Если IDE уже открывается и работает, можно не обращать внимания; если IDE не запускается или зависает на загрузке — проверьте интернет и повторите позже.`);
-  }
-
-  // Скачивание собранного пакета: IDE берёт его с mappcenter по пути /webapi/…/download/.
-  // Фаервол банка может резать этот путь снаружи — тогда Upload Version падает в самом конце
-  // с «The "data" argument must be of type string…». Пробуем путь и ищем страницу фаервола.
-  const appcenter = results.find((r) => r.t.id === 'appcenter');
-  if (appcenter?.state === 'ok') {
-    const dl = await probeText(DOWNLOAD_PROBE, appcenter.ip);
-    console.log(B('\nСкачивание собранного пакета'));
-    if (dl.ok && /Request Rejected/i.test(dl.text)) {
-      const id = (dl.text.match(/support ID is:\s*(\d+)/i) || [])[1];
-      console.log(`  ${BAD} ${new URL(DOWNLOAD_PROBE).host}/webapi/…/download/ — фаервол отклоняет запрос${id ? DIM(` (support ID ${id})`) : ''}`);
-      findings.push(`${BAD} Фаервол банка не даёт скачать собранный пакет с ${new URL(DOWNLOAD_PROBE).host} (путь /webapi/mappcenter/mds/fileOperation/download/). Вход и Preview работают, а Upload Version упадёт в конце с «The "data" argument must be of type string…». Это закрыто на стороне банка, hosts не поможет — пришлите вывод организаторам${id ? ` (support ID ${id})` : ''}.`);
-    } else if (dl.ok) {
-      console.log(`  ${OK} путь скачивания открыт ${DIM(`(ответ ${dl.status})`)}`);
-    } else {
-      console.log(`  ${WARN} не удалось проверить (${dl.err})`);
-    }
   }
 
   if (flagValue('--backend')) await checkBackend(flagValue('--backend'), findings);
