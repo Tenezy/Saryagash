@@ -1,6 +1,7 @@
 import BccPage from '@bcc/bcc-design-miniapp/src/core/plugins/pageWrapper';
 import { getUser, signInErrorText } from '@shared/api/session';
 import { APP_VERSION } from '@shared/version';
+import { go } from '@shared/nav';
 
 // Главная команды: вход пользователя. Витрина стартера — вкладка «Стартер» в таб-баре.
 // Вход: getUser() — на телефоне шторка bcc sandbox, в симуляторе мок.
@@ -12,7 +13,8 @@ BccPage({
     state: 'loading' as State,
     name: '',
     error: '',
-    version: APP_VERSION
+    version: APP_VERSION,
+    utilityText: '32 480'
   },
 
   onLoad() {
@@ -31,5 +33,21 @@ BccPage({
 
   onSignIn() {
     this.signIn();
+  },
+
+  onRepair() {
+    go('pages/services/index', { service: 'repair' });
+  },
+
+  onCleaning() {
+    go('pages/services/index', { service: 'cleaning' });
+  },
+
+  onUtility() {
+    go('pages/payment/index', { title: 'Коммунальные услуги', amount: '32480' });
+  },
+
+  onDocuments() {
+    go('pages/documents/index');
   }
 });

@@ -1,0 +1,27 @@
+<page-layout noBottomBar="{{true}}" hasBackground="{{true}}" rounded="{{true}}" padding="12px 16px 16px 16px" title="Услуги">
+  <block slot-scope="layoutProps">
+    <flex direction="column" gap="16px" width="100%" wrap="{{false}}" style="padding-bottom: 24px;">
+      <title size="paragraph" title="Закажите помощь" caption="Исполнители проверены и доступны рядом с вашим адресом" />
+
+      <title size="subtitle" title="Для дома" />
+      <card size="s" height="auto">
+        <cell-action title="Ремонт" description="{{ { text: 'Сантехника, электрика, замена мебели' } }}" rightValue="от 8 000 ₸" logoPlaceholderIcon="tools" rightIcon="right-1" onTap="onRepair" />
+        <cell-action title="Клининг" description="{{ { text: 'Генеральная уборка и поддержание чистоты' } }}" rightValue="от 12 000 ₸" logoPlaceholderIcon="home" rightIcon="right-1" onTap="onCleaning" />
+      </card>
+
+      <title size="subtitle" title="Оплата" />
+      <card size="s" height="auto">
+        <cell-action title="Коммунальные услуги" description="{{ { text: 'Электричество, вода, отопление' } }}" rightValue="32 480 ₸" logoPlaceholderIcon="card" rightIcon="right-1" onTap="onUtility" />
+        <cell-action title="Налоги" description="{{ { text: 'Налог на имущество и транспортный налог' } }}" rightValue="18 750 ₸" logoPlaceholderIcon="receipt" rightIcon="right-1" onTap="onTax" />
+      </card>
+
+      <title size="subtitle" title="Последние заявки" />
+      <card size="s" height="auto">
+        <cell-action title="Замена крана" description="{{ { text: 'Выполнено 11 декабря' } }}" rightValue="8 500 ₸" logoPlaceholderIcon="check" />
+        <cell-action title="Уборка квартиры" description="{{ { text: 'Ожидается 14 декабря' } }}" rightValue="12 000 ₸" logoPlaceholderIcon="calendar" />
+      </card>
+
+      <alert a:if="{{selected}}" variant="success" title="{{selected}}" description="Заявка добавлена в список ожидания. Исполнитель свяжется с вами." />
+    </flex>
+  </block>
+</page-layout>

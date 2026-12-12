@@ -10,10 +10,9 @@
 export const PAGES = {
   /** Главная команды — первая строка `pages` в app.json и страница запуска в настройках версии. */
   home: 'pages/index/index',
-  /** Витрина стартера: треки, кейсы, инструменты. Удалите вместе с demo/, cases/, tools/, когда не нужна. */
-  demo: 'demo/home/index',
-  /** Раздел «Инструменты»: каталог возможностей с кодом и демо. */
-  tools: 'tools/pages/index/index'
+  services: 'pages/services/index',
+  payment: 'pages/payment/index',
+  documents: 'pages/documents/index'
 } as const;
 
 /**
@@ -29,8 +28,8 @@ export const PAGES = {
  */
 export const TABS = [
   { name: 'Главная', page: PAGES.home, icon: 'home', iconActive: 'homefilled' },
-  { name: 'Стартер', page: PAGES.demo, icon: 'products', iconActive: 'productsfilled' },
-  { name: 'Инструменты', page: PAGES.tools, icon: 'briefcase', iconActive: 'briefcasefilled' }
+  { name: 'Услуги', page: PAGES.services, icon: 'briefcase', iconActive: 'briefcasefilled' },
+  { name: 'Документы', page: PAGES.documents, icon: 'document', iconActive: 'documentfilled' }
 ];
 
 /** Вкладки в формате `bottom-bar` дизайн-системы — для `globalData.bottomBarLinks` в app.js. */

@@ -1,0 +1,23 @@
+<page-layout noBottomBar="{{true}}" hasBackground="{{true}}" rounded="{{true}}" padding="12px 16px 16px 16px" title="Документы">
+  <block slot-scope="layoutProps">
+    <flex direction="column" gap="16px" width="100%" wrap="{{false}}" style="padding-bottom: 24px;">
+      <title size="paragraph" title="Недвижимость" caption="ул. Сатпаева 44, кв. 18" />
+      <card size="s" height="auto">
+        <cell-action title="Техпаспорт" description="{{ { text: 'Действителен до 2028 года' } }}" rightValue="PDF" logoPlaceholderIcon="document" rightIcon="right-1" onTap="onTechPassport" />
+        <cell-action title="Правоустанавливающий документ" description="{{ { text: 'Свидетельство о собственности' } }}" rightValue="PDF" logoPlaceholderIcon="document" rightIcon="right-1" onTap="onOwnership" />
+      </card>
+
+      <title size="subtitle" title="Данные объекта" />
+      <card size="s">
+        <view class="document-info">
+          <info-field label="Общая площадь" title="86 м²" size="500" />
+          <info-field label="Количество комнат" title="3" size="500" />
+          <info-field label="Год постройки" title="2018" size="500" />
+        </view>
+      </card>
+
+      <alert a:if="{{opened}}" variant="success" title="{{opened}}" description="Документ доступен для просмотра и передачи." />
+      <button-neutral size="600" fill="{{true}}" leftIcon="share" onTap="onShare">Поделиться документами</button-neutral>
+    </flex>
+  </block>
+</page-layout>
