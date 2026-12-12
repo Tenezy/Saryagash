@@ -11,8 +11,8 @@ export const PAGES = {
   /** Главная команды — первая строка `pages` в app.json и страница запуска в настройках версии. */
   home: 'pages/index/index',
   services: 'pages/services/index',
-  payment: 'pages/payment/index',
-  documents: 'pages/documents/index'
+  favorites: 'pages/documents/index',
+  nanny: 'pages/nanny/index'
 } as const;
 
 /**
@@ -27,9 +27,9 @@ export const PAGES = {
  * Свою вкладку добавьте сюда строкой; страницу — в PAGES и в app.json.
  */
 export const TABS = [
-  { name: 'Главная', page: PAGES.home, icon: 'home', iconActive: 'homefilled' },
-  { name: 'Услуги', page: PAGES.services, icon: 'briefcase', iconActive: 'briefcasefilled' },
-  { name: 'Документы', page: PAGES.documents, icon: 'document', iconActive: 'documentfilled' }
+  { name: 'Подбор', page: PAGES.home, icon: 'home', iconActive: 'homefilled' },
+  { name: 'Няни', page: PAGES.services, icon: 'user', iconActive: 'userfilled' },
+  { name: 'Избранное', page: PAGES.favorites, icon: 'products', iconActive: 'productsfilled' }
 ];
 
 /** Вкладки в формате `bottom-bar` дизайн-системы — для `globalData.bottomBarLinks` в app.js. */

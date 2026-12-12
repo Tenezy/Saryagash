@@ -1,17 +1,17 @@
 <!-- Главная команды. Это первая страница в app.json и страница запуска версии.
      Меняйте содержимое как угодно, но не удаляйте и не переименовывайте папку:
      иначе на телефоне будет «Page Not Found». -->
-<page-layout hasBackground="{{true}}" rounded="{{true}}" padding="12px 16px 16px 16px" title="Мой дом">
+<page-layout noBack="{{true}}" hasBackground="{{true}}" rounded="{{true}}" padding="12px 16px 16px 16px" title="Подбор няни" actionsIsland="{{true}}">
   <block slot-scope="layoutProps">
-    <flex direction="column" gap="16px" width="100%" wrap="{{false}}" style="padding-bottom: 24px;">
-      <view class="hello">
-        <view a:if="{{state === 'loading'}}" class="hello__row">
+    <flex direction="column" gap="16px" width="100%" wrap="{{false}}" style="padding-bottom: 96px;">
+      <view class="hero">
+        <typography type="caption" size="12" weight="semibold" className="hero__eyebrow">BCC · ЗАБОТА РЯДОМ</typography>
+        <typography type="heading" size="4" weight="bold">Найдём няню, которой доверяете</typography>
+        <typography type="text" size="14" className="muted">Расскажите о ребёнке и графике — подберём заботливых специалистов.</typography>
+        <view a:if="{{state === 'loading'}}" class="sign-in">
           <spinner size="sm" />
-          <typography type="text" size="14">Входим…</typography>
+          <typography type="caption" size="12">Подключаем сервис…</typography>
         </view>
-        <typography a:if="{{state === 'ready'}}" type="heading" size="4" weight="semibold">Добро пожаловать, {{name}}</typography>
-        <typography a:if="{{state === 'error'}}" type="heading" size="4" weight="semibold">Мой дом</typography>
-        <typography type="text" size="14" className="hello__text">Управляйте квартирой и всеми бытовыми задачами в одном месте.</typography>
       </view>
 
       <notice
@@ -23,26 +23,42 @@
         showClose="{{false}}"
         onAction="onSignIn"
       />
+      <notice
+        a:if="{{formError}}"
+        type="error"
+        title="Проверьте анкету"
+        description="{{formError}}"
+        showClose="{{false}}"
+      />
 
-      <card size="s">
-        <view class="home-card">
-          <typography type="caption" size="12" className="muted">Квартира</typography>
-          <typography type="heading" size="5" weight="semibold">ул. Сатпаева 44, кв. 18</typography>
-          <typography type="text" size="14" className="muted">Техпаспорт действителен до 2028 года</typography>
+      <view class="section-heading">
+        <title size="block" title="Расскажите о семье" caption="Данные останутся конфиденциальными" />
+      </view>
+      <card size="s" height="auto">
+        <view class="form-fields">
+          <input-text label="Как зовут ребёнка?" value="{{childName}}" maxlength="{{40}}" onInput="onChildName" />
+          <input-amount label="Возраст ребёнка" value="{{childAge}}" suffix="лет" min="{{0}}" max="{{17}}" onInput="onChildAge" />
+          <input-amount label="Бюджет за час" value="{{hourlyBudget}}" suffix="₸/ч" min="{{500}}" onInput="onBudget" />
         </view>
       </card>
 
-      <title size="subtitle" title="Быстрые действия" />
+      <view class="section-heading">
+        <title size="block" title="Как часто нужна няня?" />
+      </view>
       <card size="s" height="auto">
-        <cell-action title="Заказать ремонт" description="{{ { text: 'Сантехника, электрика, мебель' } }}" logoPlaceholderIcon="tools" rightIcon="right-1" onTap="onRepair" />
-        <cell-action title="Заказать клининг" description="{{ { text: 'Уборка квартиры или офиса' } }}" logoPlaceholderIcon="home" rightIcon="right-1" onTap="onCleaning" />
-        <cell-action title="Оплатить коммуналку" description="{{ { text: 'Квитанции за декабрь' } }}" rightValue="{{utilityText}}" rightCurrency="₸" logoPlaceholderIcon="card" rightIcon="right-1" onTap="onUtility" />
-        <cell-action title="Документы" description="{{ { text: '2 документа доступны' } }}" logoPlaceholderIcon="document" rightIcon="right-1" onTap="onDocuments" />
+        <radio-group
+          name="schedule"
+          direction="horizontal"
+          options="{{scheduleOptions}}"
+          value="{{schedule}}"
+          onChange="onSchedule"
+        />
       </card>
-
-      <alert variant="warning" title="Уведомление" description="Плановый счётчик ХВС: передайте показания до 25 декабря." />
 
       <typography type="text" size="12" className="version">Версия {{version}}</typography>
     </flex>
   </block>
+  <view slot="actions">
+    <button-accent size="600" fill="{{true}}" onTap="onFindNannies">Подобрать няню</button-accent>
+  </view>
 </page-layout>

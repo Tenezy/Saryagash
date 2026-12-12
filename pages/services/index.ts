@@ -1,29 +1,39 @@
 import BccPage from '@bcc/bcc-design-miniapp/src/core/plugins/pageWrapper';
-import { go } from '@shared/nav';
+import { go, PAGES } from '@shared/nav';
+import { getChildCareRequest, NANNIES, type Nanny } from '@shared/nanny';
 
 BccPage({
   data: {
-    selected: ''
+    nannies: [] as Nanny[],
+    hourlyBudget: 2500,
+    requestSummary: ''
   },
 
-  onLoad(query: { service?: string }) {
-    if (query.service === 'repair') this.setData({ selected: 'Ремонт выбран' });
-    if (query.service === 'cleaning') this.setData({ selected: 'Клининг выбран' });
+  onLoad() {
+    this.refresh();
   },
 
-  onRepair() {
-    this.setData({ selected: 'Заявка на ремонт готова' });
+  onShow() {
+    this.refresh();
   },
 
-  onCleaning() {
-    this.setData({ selected: 'Заявка на клининг готова' });
+  refresh() {
+    const request = getChildCareRequest();
+    const scheduleText = request.schedule === 'once' ? 'разовая помощь' : 'регулярный график';
+    const nameText = request.childName ? `для ${request.childName}` : 'для вашей семьи';
+    this.setData({
+      nannies: NANNIES.slice().sort((a, b) => {
+        const aFitsBudget = a.rate <= request.hourlyBudget;
+        const bFitsBudget = b.rate <= request.hourlyBudget;
+        if (aFitsBudget !== bFitsBudget) return aFitsBudget ? -1 : 1;
+        return b.rating - a.rating;
+      }),
+      hourlyBudget: request.hourlyBudget,
+      requestSummary: `Подбор ${nameText}, ${request.childAge} лет · ${scheduleText} · до ${request.hourlyBudget} ₸/ч`
+    });
   },
 
-  onUtility() {
-    go('pages/payment/index', { title: 'Коммунальные услуги', amount: '32480' });
-  },
-
-  onTax() {
-    go('pages/payment/index', { title: 'Налоги', amount: '18750' });
+  onOpenNanny(event: { currentTarget: { dataset: { item: { id: string } } } }) {
+    go(PAGES.nanny, { id: event.currentTarget.dataset.item.id });
   }
 });

@@ -1,23 +1,28 @@
-<page-layout noBottomBar="{{true}}" hasBackground="{{true}}" rounded="{{true}}" padding="12px 16px 16px 16px" title="Документы">
+<page-layout noBack="{{true}}" hasBackground="{{true}}" rounded="{{true}}" padding="12px 16px 16px 16px" title="Избранное">
   <block slot-scope="layoutProps">
-    <flex direction="column" gap="16px" width="100%" wrap="{{false}}" style="padding-bottom: 24px;">
-      <title size="paragraph" title="Недвижимость" caption="ул. Сатпаева 44, кв. 18" />
-      <card size="s" height="auto">
-        <cell-action title="Техпаспорт" description="{{ { text: 'Действителен до 2028 года' } }}" rightValue="PDF" logoPlaceholderIcon="document" rightIcon="right-1" onTap="onTechPassport" />
-        <cell-action title="Правоустанавливающий документ" description="{{ { text: 'Свидетельство о собственности' } }}" rightValue="PDF" logoPlaceholderIcon="document" rightIcon="right-1" onTap="onOwnership" />
-      </card>
-
-      <title size="subtitle" title="Данные объекта" />
-      <card size="s">
-        <view class="document-info">
-          <info-field label="Общая площадь" title="86 м²" size="500" />
-          <info-field label="Количество комнат" title="3" size="500" />
-          <info-field label="Год постройки" title="2018" size="500" />
-        </view>
-      </card>
-
-      <alert a:if="{{opened}}" variant="success" title="{{opened}}" description="Документ доступен для просмотра и передачи." />
-      <button-neutral size="600" fill="{{true}}" leftIcon="share" onTap="onShare">Поделиться документами</button-neutral>
+    <flex direction="column" gap="12px" width="100%" wrap="{{false}}" style="padding-bottom: 24px;">
+      <typography type="text" size="14" className="muted">Сохранённые анкеты нянь</typography>
+      <notice
+        a:if="{{!nannies.length}}"
+        type="neutral"
+        title="Пока никого нет"
+        description="Откройте анкету няни и добавьте её в избранное — здесь будет удобно сравнить варианты."
+        showClose="{{false}}"
+      />
+      <block a:for="{{nannies}}" a:key="id">
+        <card size="s" height="auto" onTap="onOpenNanny" dataItem="{{ { id: item.id } }}">
+          <view class="nanny-card">
+            <view class="nanny-card__main">
+              <avatar size="{{64}}" name="{{item.name}}" color="green" />
+              <view class="nanny-card__details">
+                <typography type="text" size="16" weight="semibold">{{item.name}}</typography>
+                <typography type="caption" size="12" className="muted">{{item.experience}} лет опыта · {{item.rate}} ₸ / час</typography>
+                <typography type="text" size="14" className="rating">★ {{item.rating}} <text class="muted">({{item.reviewCount}} отзывов)</text></typography>
+              </view>
+            </view>
+          </view>
+        </card>
+      </block>
     </flex>
   </block>
 </page-layout>

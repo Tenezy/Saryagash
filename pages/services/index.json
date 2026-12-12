@@ -4,7 +4,8 @@
     "flex": "@bcc/bcc-design-miniapp/src/views/flex/index",
     "title": "@bcc/bcc-design-miniapp/src/base/title/index",
     "card": "@bcc/bcc-design-miniapp/src/views/card/index",
-    "cell-action": "@bcc/bcc-design-miniapp/src/base/cell/cell-action/index",
-    "alert": "@bcc/bcc-design-miniapp/src/base/alert/index"
+    "typography": "@bcc/bcc-design-miniapp/src/base/typography/index",
+    "notice": "@bcc/bcc-design-miniapp/src/base/notice/index",
+    "avatar": "@bcc/bcc-design-miniapp/src/base/avatar/index"
   }
 }

@@ -4,6 +4,7 @@
     "pages/services/index",
     "pages/payment/index",
     "pages/documents/index",
+    "pages/nanny/index",
     "tools/pages/index/index",
     "tools/pages/tool/index",
     "tools/examples/cart/index",

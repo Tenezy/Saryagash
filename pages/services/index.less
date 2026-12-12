@@ -1,3 +1,36 @@
-.service-note {
-  padding: 12px;
+.intro {
+  padding: 4px 0;
+}
+
+.nanny-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+.rating {
+  color: var(--b-color-icon-warning-strong-500);
+}
+
+.muted {
+  color: var(--b-color-text-neutral-weak-500);
 }

@@ -1,10 +1,8 @@
 import BccPage from '@bcc/bcc-design-miniapp/src/core/plugins/pageWrapper';
 import { getUser, signInErrorText } from '@shared/api/session';
 import { APP_VERSION } from '@shared/version';
-import { go } from '@shared/nav';
-
-// Главная команды: вход пользователя. Витрина стартера — вкладка «Стартер» в таб-баре.
-// Вход: getUser() — на телефоне шторка bcc sandbox, в симуляторе мок.
+import { go, PAGES } from '@shared/nav';
+import { getChildCareRequest, setChildCareRequest } from '@shared/nanny';
 
 type State = 'loading' | 'ready' | 'error';
 
@@ -13,11 +11,26 @@ BccPage({
     state: 'loading' as State,
     name: '',
     error: '',
+    formError: '',
     version: APP_VERSION,
-    utilityText: '32 480'
+    childName: '',
+    childAge: 3,
+    hourlyBudget: 2500,
+    schedule: 'regular',
+    scheduleOptions: [
+      { name: 'regular', value: 'regular', label: 'Регулярно' },
+      { name: 'once', value: 'once', label: 'Разово' }
+    ]
   },
 
   onLoad() {
+    const request = getChildCareRequest();
+    this.setData({
+      childName: request.childName,
+      childAge: request.childAge,
+      hourlyBudget: request.hourlyBudget,
+      schedule: request.schedule
+    });
     this.signIn();
   },
 
@@ -35,19 +48,44 @@ BccPage({
     this.signIn();
   },
 
-  onRepair() {
-    go('pages/services/index', { service: 'repair' });
+  onChildName(value: string) {
+    this.setData({ childName: value });
   },
 
-  onCleaning() {
-    go('pages/services/index', { service: 'cleaning' });
+  onChildAge(value: number) {
+    this.setData({ childAge: value });
   },
 
-  onUtility() {
-    go('pages/payment/index', { title: 'Коммунальные услуги', amount: '32480' });
+  onBudget(value: number) {
+    this.setData({ hourlyBudget: value });
   },
 
-  onDocuments() {
-    go('pages/documents/index');
+  onSchedule(value: string) {
+    this.setData({ schedule: value });
+  },
+
+  onFindNannies() {
+    const childName = String(this.data.childName || '').trim();
+    const childAge = Number(this.data.childAge);
+    const hourlyBudget = Number(this.data.hourlyBudget);
+    if (
+      !childName ||
+      !Number.isInteger(childAge) ||
+      childAge < 0 ||
+      childAge > 17 ||
+      !Number.isFinite(hourlyBudget) ||
+      hourlyBudget < 500
+    ) {
+      this.setData({ formError: 'Укажите имя ребёнка, возраст от 0 до 17 лет и бюджет от 500 ₸ за час.' });
+      return;
+    }
+    this.setData({ formError: '' });
+    setChildCareRequest({
+      childName,
+      childAge,
+      hourlyBudget,
+      schedule: this.data.schedule
+    });
+    go(PAGES.services);
   }
 });

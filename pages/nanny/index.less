@@ -1,0 +1,58 @@
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+}
+
+.section-heading {
+  margin-left: -16px;
+  margin-right: -16px;
+}
+
+.profile-copy,
+.review,
+.rate {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skill-row {
+  padding: 8px 0;
+}
+
+.review {
+  &__heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+.rating {
+  color: var(--b-color-icon-warning-strong-500);
+}
+
+.muted {
+  color: var(--b-color-text-neutral-weak-500);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+
+  &__secondary,
+  &__main {
+    flex: 1;
+    min-width: 0;
+  }
+}
